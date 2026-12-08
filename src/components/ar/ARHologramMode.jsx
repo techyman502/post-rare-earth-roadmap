@@ -20,6 +20,14 @@ import { MODEL_BUILDERS } from './hologramModels';
 export default function ARHologramMode({ isOpen, onClose }) {
   // Model state
   const [activeModelIndex, setActiveModelIndex] = useState(0);
+  const [holoMode, setHoloMode] = useState(0);
+  useEffect(() => {
+   const onKey = (e) => {
+    if (e.key.toLowerCase() === 'm') setHoloMode((m) => (m + 1) % 3);
+   };
+   window.addEventListener('keydown', onKey);
+   return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [explodeSliderVal, setExplodeSliderVal] = useState(0.45);
   const [isWebcamEnabled, setIsWebcamEnabled] = useState(true);
   const [isVideoReady, setIsVideoReady] = useState(false);
@@ -881,6 +889,15 @@ export default function ARHologramMode({ isOpen, onClose }) {
       onMouseUp={handleMouseUp}
       onWheel={handleWheel}
       className="fixed inset-0 z-[100] overflow-hidden bg-black select-none cursor-grab active:cursor-grabbing font-sans"
+      style={{
+        backgroundColor: holoMode > 0 ? '#000000' : undefined,
+        transform:
+          holoMode === 1
+            ? 'scaleX(-1)'
+            : holoMode === 2
+            ? 'scaleY(-1)'
+            : 'none',
+      }}
     >
       {/* ------------------------------------------------------------- */}
       {/* 1. SOLID LIVE WEBCAM VIDEO (opacity-100, brightness-75)       */}
@@ -892,7 +909,7 @@ export default function ARHologramMode({ isOpen, onClose }) {
         muted
         className="fixed inset-0 w-full h-full object-cover -scale-x-100 z-0 opacity-100 filter brightness-75"
         style={{
-          opacity: 1,
+          opacity: holoMode > 0 ? 0 : 1,
           filter: 'brightness(0.75)',
           objectFit: 'cover',
           transform: 'scaleX(-1)'
@@ -1100,6 +1117,15 @@ export default function ARHologramMode({ isOpen, onClose }) {
             <X className="w-4 h-4" />
             <span className="hidden sm:inline">Exit AR</span>
           </button>
+
+       {/* Lateral inversion */}
+       <button 
+         onClick={() => setHoloMode((m) => (m + 1) % 3)}
+         className="px-3 py-1.5 rounded-lg text-xs font-mono border border-cyan-400/50 bg-black/80 text-cyan-300 hover: bg-cyan-400/10"
+       >
+         {holoMode === 0 ? 'HoloBox: OFF' : holoMode === 1 ? 'HoloBox: Flip X' : 'HoloBox: Flip Y'} [M]
+       </button>
+
         </div>
 
       </header>
